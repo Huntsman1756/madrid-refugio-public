@@ -1,23 +1,26 @@
-# Madrid Refugio: motor de confort térmico urbano 4D
+# Madrid Refugio
 
-## 1. Introducción y propuesta de valor
+**Rutas a pie por Madrid que buscan la sombra.** Eliges origen, destino y hora, y compara el camino más corto con otro más fresco.
 
-**Madrid Refugio** es un motor de simulación climática urbana diseñado para proteger a la población más vulnerable de la capital frente al fenómeno de la isla de calor y los episodios de calor extremo.
+🏆 **3.er puesto** en los Premios a la Reutilización de Datos Abiertos del Ayuntamiento de Madrid 2026, categoría de servicios web, aplicaciones y visualizaciones.
 
-A diferencia de soluciones estáticas que simplemente muestran "islas de calor" históricas, nuestra plataforma ofrece una **operatividad real** mediante el cálculo interactivo de rutas de confort térmico sobre capas precomputadas.
+**[Abrir madridrefugio.es](https://madridrefugio.es/)** · [Metodología](https://madridrefugio.es/metodologia) · [Memoria del concurso](anexo_III_memoria.md)
 
-## 2. Innovación tecnológica: motor de sombra dinámica proyectada
+[![Portada de Madrid Refugio: «Camina por Madrid con menos calor, paso a paso»](docs/img/portada.png)](https://madridrefugio.es/)
 
-La principal ventaja competitiva de Madrid Refugio reside en su capacidad de cálculo de **Sombra Dinámica Proyectada por Edificación**. Mientras que otras propuestas se limitan a mapas de calor estáticos o históricos, nosotros hemos implementado:
+La sombra se calcula con la altura real de los edificios y la posición del sol el 15 de julio, de 8:00 a 20:00. No es una medición en directo ni un aviso de calor: para eso, consulta [AEMET](https://www.aemet.es/).
+
+> El código se puede consultar, pero no es de licencia libre. Ver [acceso y derechos](#nota-sobre-acceso-y-derechos).
+
+## Cómo se calcula la sombra
 
 - **Modelo de Alturas de Edificación:** Procesamiento de 662.173 polígonos del Geoportal de Madrid con atributos de altura real (Z).
 - **Proyección Geométrica Solar:** Integración de la biblioteca `pvlib` y `pybdshadow` para el cálculo dinámico de la posición solar (azimut y elevación) basada en coordenadas geográficas y fecha de referencia (15 de julio, fecha representativa de máxima incidencia solar en episodios de ola de calor en Madrid).
 - **Matriz de Intersección Calle-Sombra:** Generación offline de una matriz de 320.844 aristas × 13 franjas horarias (08:00 a 20:00), que permite al algoritmo de routing ajustar el peso de cada tramo en microsegundos según la hora seleccionada por el usuario.
 - **Optimización de Confort Térmico:** El grafo urbano utiliza un peso combinado (`comfort_weight`) que penaliza la insolación directa, permitiendo desvíos inteligentes hacia calles en sombra que multiplican la protección frente al estrés térmico.
 
-## 3. Reutilización de datos abiertos
+## Datos abiertos que usa
 
-Hemos integrado 8 conjuntos de datos y fuentes críticas del ecosistema urbano de Madrid:
 1. **Modelo de Alturas de Edificación (2024):** Geoportal del Ayuntamiento de Madrid. 662.173 polígonos con atributo Z (altura real). Base para la simulación de sombras.
 2. **Inventario de Arbolado Viario:** 661.192 ejemplares geolocalizados para sombra biológica.
 3. **Callejero oficial de Madrid:** Base municipal para autocompletado cerrado y resolución de direcciones.
@@ -27,14 +30,14 @@ Hemos integrado 8 conjuntos de datos y fuentes críticas del ecosistema urbano d
 7. **Equipamientos Municipales:** Bibliotecas y centros deportivos mapeados como "refugios sustitutos".
 8. **Límites de Barrios y Distritos:** Geometría administrativa oficial.
 
-## 4. Estructura del proyecto
+## Estructura del proyecto
 
 - `/data`: Datasets originales y procesados (incluyendo `shadow_matrix.parquet`).
 - `/frontend`: Aplicación Next.js (React) con UI de alto rendimiento.
 - `api.py`: Backend FastAPI con motor de routing dinámico.
 - `06a-06d_*.py`: Pipeline de procesamiento LiDAR y generación de sombras.
 
-## 4.1 Arquitectura operativa actual
+## Arquitectura
 
 Arquitectura principal hoy en producción:
 
@@ -45,7 +48,7 @@ Arquitectura principal hoy en producción:
 - Backend público estable: `https://api.madridrefugio.es`
 
 
-## 5. Datos precomputados
+## Datos precomputados
 
 Los archivos grandes no están en el repositorio (gestionados vía Git LFS).
 
@@ -56,7 +59,7 @@ Los archivos grandes no están en el repositorio (gestionados vía Git LFS).
 
 Colócalos en `data/processed/` antes de lanzar `uvicorn`.
 
-## 6. Instalación y uso
+## Instalación y uso
 
 ### Backend (Python 3.12+)
 ```bash
@@ -64,6 +67,15 @@ copy .env.example .env
 pip install -r requirements.txt
 python api.py
 ```
+
+### Frontend (Node.js 20+)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Abre [http://localhost:3000](http://localhost:3000) para ver la aplicación.
 
 ### Regenerar el índice de búsqueda de Madrid
 
@@ -115,7 +127,7 @@ Variables de entorno esperadas:
 
 Consulta `.env.example` para la plantilla completa.
 
-## 6.1 Metodología resumida y reproducible
+## Metodología resumida y reproducible
 
 El proyecto combina dos capas metodológicas:
 
@@ -163,13 +175,3 @@ Salvo que se indique expresamente lo contrario en un subdirectorio o dependencia
 - No subas ficheros `.env*` con secretos reales.
 - Si en algún momento un token operativo ha vivido en un `.env` local, debes rotarlo antes de compartir el proyecto.
 - Usa `.env.example` como plantilla pública y mantén los secretos reales fuera del repositorio.
-- Consulta `SECURITY.md` para el detalle operativo mínimo.
-
-### Frontend (Node.js 20+)
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Abre [http://localhost:3000](http://localhost:3000) para ver la aplicación.
